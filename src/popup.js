@@ -1,50 +1,40 @@
-function sendToScrapeData()
-{
-  chrome.runtime.sendMessage({ type: 'sendDataToBack' });
-  showProgress();
+// Popup: prüft, ob der aktive Tab eine Willhaben-Immobiliensuche ist,
+// und öffnet die Karte in einem neuen Tab. Die eigentliche Arbeit
+// (Ergebnisse nachladen, Karte zeichnen) passiert in map.html/map.js.
+
+const SEARCH_RE = /^https:\/\/www\.willhaben\.at\/iad\/immobilien\//i;
+// Detailseiten sehen so aus: /iad/immobilien/d/haus-kaufen/...
+const DETAIL_RE = /^https:\/\/www\.willhaben\.at\/iad\/immobilien\/d\//i;
+
+const description = document.getElementById('description');
+const container = document.getElementById('btncontainer');
+
+function showButton(searchUrl) {
+  description.textContent = 'Alle Treffer dieser Suche werden geladen und auf einer Karte angezeigt.';
+  const btn = document.createElement('button');
+  btn.className = 'button';
+  btn.textContent = 'Karte öffnen';
+  btn.addEventListener('click', () => {
+    const url = chrome.runtime.getURL('map.html') + '?src=' + encodeURIComponent(searchUrl);
+    chrome.tabs.create({ url });
+    window.close();
+  });
+  container.appendChild(btn);
 }
 
-function showProgress()
-{
-  document.getElementById('btncontainer').style.display = 'none';
-  document.querySelector('.progress-container').style.display = 'block';
-}
+(async () => {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const url = tab && tab.url ? tab.url : '';
 
-function hideProgress()
-{
-  document.getElementById('btncontainer').style.display = '';
-  document.querySelector('.progress-container').style.display = 'none';
-  document.getElementById('progress-text').innerHTML = '';
-}
-
-chrome.runtime.sendMessage({type: "checkJsonData"}, (res)=>{
-  if(res)
-  {
-    createButton();
+  if (!SEARCH_RE.test(url)) {
+    description.textContent =
+      'Gehe auf eine Willhaben-Immobiliensuche (Ergebnisliste), dann erscheint hier ein Button.';
+    return;
   }
-});
-
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.type === 'loadingDone') {
-    hideProgress();
+  if (DETAIL_RE.test(url)) {
+    description.textContent =
+      'Das ist eine Detailseite. Gehe zurück zur Ergebnisliste, dann erscheint hier ein Button.';
+    return;
   }
-  if (message.type === 'progress') {
-    document.getElementById('progress-text').innerHTML = message.text;
-  }
-});
-
-function createButton()
-{
-  const button = document.createElement('button');
-  button.textContent = 'Open Map';
-  button.className = 'button';
-  button.addEventListener('click', sendToScrapeData);
-
-  const btnContainer = document.getElementById('btncontainer');
-  if (btnContainer) {
-    btnContainer.appendChild(button);
-  } else {
-    document.body.appendChild(button);
-  }
-  document.getElementById('description').style.display = 'none';
-}
+  showButton(url);
+})();

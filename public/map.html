@@ -1,55 +1,53 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Map</title>
-  <style>
-    .tooltip-container {
-      display: flex;
-      align-items: center;
-      max-width: 100%; /* Ensure content stays within popup */
-    }
-
-    .tooltip-img {
-      width:150px;
-      margin-right: 10px;
-    }
-
-    .tooltip-content {
-      flex-grow: 1;
-    }
-
-    .tooltip-title {
-      font-weight: bold;
-      margin-bottom: 5px;
-    }
-
-    .tooltip-price {
-      color: #007bff;
-      margin-bottom: 5px;
-    }
-
-    .tooltip-link {
-      color: #007bff;
-      text-decoration: none;
-    }
-  </style>
+  <title>Willhaben Immo-Karte</title>
   <link rel="stylesheet" href="leaflet.css" />
-  <style>
-      body {
-          padding: 0;
-          margin: 0;
-      }
-      html, body, #map {
-          height: 100%;
-          width: 100%;
-      }
-  </style>
+  <link rel="stylesheet" href="map.css" />
 </head>
 <body>
+  <header id="bar">
+    <span class="brand">Willhaben Immo-Karte</span>
+
+    <span class="stat"><b id="count">0</b> / <span id="total">0</span> Objekten</span>
+    <span class="stat note" id="note"></span>
+
+    <label class="ctrl">Preis
+      <input type="number" id="fPriceMin" placeholder="von" step="10000" />
+      <input type="number" id="fPriceMax" placeholder="bis" step="10000" />
+    </label>
+
+    <label class="ctrl">Wohnfl. ab
+      <input type="number" id="fAreaMin" placeholder="m²" step="10" />
+    </label>
+
+    <label class="ctrl checkbox">
+      <input type="checkbox" id="fPrivate" /> nur Privat
+    </label>
+
+    <button id="fit" class="btn">Auf Treffer zoomen</button>
+    <a id="srcLink" class="btn ghost" target="_blank" rel="noreferrer">Suche öffnen</a>
+    <button id="reload" class="btn ghost">Neu laden</button>
+  </header>
+
   <div id="map"></div>
+
+  <div id="legend" class="legend hidden">
+    <div class="legend-title">Preis</div>
+    <div id="legendItems"></div>
+  </div>
+
+  <div id="overlay" class="overlay">
+    <div class="overlay-box">
+      <div class="spinner"></div>
+      <p id="overlayText">Ergebnisse werden geladen …</p>
+      <p id="overlaySub" class="sub"></p>
+    </div>
+  </div>
+
   <script src="leaflet.js"></script>
-  <script src="loadMap.js"></script>
+  <script src="map.js"></script>
 </body>
 </html>
