@@ -10,11 +10,8 @@ const PATHS = require('./paths');
 const config = merge(common, {
   entry: {
     popup: PATHS.src + '/popup.js',
-    contentScript: PATHS.src + '/contentScript.js',
-    background: PATHS.src + '/background.js',
+    map: PATHS.src + '/map.js',
     leaflet: PATHS.src + '/leaflet.js',
-    loadMap: PATHS.src + '/loadMap.js',
-    common: PATHS.src + '/common.js',
   },
   module: {
     rules: [
